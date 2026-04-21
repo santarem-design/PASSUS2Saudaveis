@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAD · Exercício Físico Clínico · UTAD</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f9f8f5;--surface:#ffffff;--surface2:#f3f2ee;--surface3:#eceae4;
+  --txt:#181816;--txt2:#5c5b57;--txt3:#919088;
+  --bdr:rgba(0,0,0,.09);--bdr2:rgba(0,0,0,.16);
+  --blue-bg:#e6f1fb;--blue-txt:#0c447c;--blue-acc:#185fa5;
+  --amber-bg:#faeeda;--amber-txt:#633806;--amber-acc:#854f0b;
+  --coral-bg:#faece7;--coral-txt:#712b13;--coral-acc:#993c1d;
+  --teal-bg:#e1f5ee;--teal-txt:#085041;--teal-acc:#0f6e56;
+  --purple-bg:#eeedfe;--purple-txt:#3c3489;--purple-acc:#534ab7;
+  --green-bg:#eaf3de;--green-txt:#27500a;--green-acc:#3b6d11;
+  --gray-bg:#f1efe8;--gray-txt:#444441;--gray-acc:#5f5e5a;
+  --r:10px;--r2:14px;--ease:cubic-bezier(.4,0,.2,1);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#111110;--surface:#1c1c1a;--surface2:#242422;--surface3:#2c2c2a;
+  --txt:#e8e6df;--txt2:#9a9891;--txt3:#606058;
+  --bdr:rgba(255,255,255,.08);--bdr2:rgba(255,255,255,.15);
+  --blue-bg:#0c2a44;--blue-txt:#85b7eb;--blue-acc:#378add;
+  --amber-bg:#3d2608;--amber-txt:#fac775;--amber-acc:#ef9f27;
+  --coral-bg:#3d1508;--coral-txt:#f0997b;--coral-acc:#d85a30;
+  --teal-bg:#04342c;--teal-txt:#5dcaa5;--teal-acc:#1d9e75;
+  --purple-bg:#1a1840;--purple-txt:#afa9ec;--purple-acc:#7f77dd;
+  --green-bg:#173404;--green-txt:#c0dd97;--green-acc:#639922;
+  --gray-bg:#2c2c2a;--gray-txt:#d3d1c7;--gray-acc:#888780;
+}}
+html,body{height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.6}
+.header{padding:28px 40px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.header-left h1{font-size:20px;font-weight:500;letter-spacing:-.02em}
+.header-left p{font-size:13px;color:var(--txt3);margin-top:3px}
+.kbd-hint{font-size:11px;color:var(--txt3);display:flex;align-items:center;gap:6px;white-space:nowrap;padding-top:4px}
+.kbd{border:0.5px solid var(--bdr2);border-radius:4px;padding:1px 6px;font-size:11px;color:var(--txt2);background:var(--surface2)}
+.stepper{display:flex;padding:24px 40px 0;align-items:stretch}
+.phase-btn{flex:1;display:flex;flex-direction:column;gap:4px;padding:12px 16px;cursor:pointer;border:none;background:none;text-align:left;border-radius:var(--r2);transition:background .2s var(--ease);font-family:inherit}
+.phase-btn:hover{background:var(--surface2)}
+.phase-num{font-size:10px;font-weight:500;letter-spacing:.08em;color:var(--txt3);text-transform:uppercase}
+.phase-title{font-size:13px;font-weight:500;color:var(--txt2);transition:color .2s}
+.phase-sub{font-size:11px;color:var(--txt3)}
+.phase-btn.active .phase-title{color:var(--txt)}
+.phase-btn::after{content:'';display:block;height:2px;border-radius:2px;background:var(--bdr);margin-top:10px;transition:background .3s var(--ease)}
+.phase-btn.active .phase-num{color:var(--pc,var(--blue-acc))}
+.phase-btn.active::after{background:var(--pc,var(--blue-acc))}
+.phase-sep{width:24px;display:flex;align-items:center;justify-content:center;color:var(--txt3);font-size:16px;flex-shrink:0;padding-bottom:12px}
+.slides-wrap{padding:20px 40px 24px;min-height:400px}
+.slide{opacity:0;transform:translateY(14px);pointer-events:none;display:none}
+.slide.active{opacity:1;transform:none;pointer-events:auto;display:block}
+.slide-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.phase-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.slide-label{font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--txt3)}
+.ctx-bar{background:var(--surface2);border:0.5px solid var(--bdr);border-radius:var(--r);padding:9px 14px;font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.5}
+.blocks{display:flex;flex-direction:column;gap:8px}
+.block{background:var(--surface);border:0.5px solid var(--bdr);border-radius:var(--r2);overflow:hidden;transition:border-color .2s}
+.block:hover{border-color:var(--bdr2)}
+.bh{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none;transition:background .15s}
+.bh:hover{background:var(--surface2)}
+.badge{font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.btitle{font-size:13px;font-weight:500;color:var(--txt);flex:1}
+.bsub{font-size:11px;color:var(--txt3);white-space:nowrap}
+.chev{font-size:11px;color:var(--txt3);transition:transform .22s var(--ease);flex-shrink:0}
+.chev.open{transform:rotate(90deg)}
+.bb{padding:0 14px 12px;border-top:0.5px solid var(--bdr);display:none}
+.bb.open{display:block;animation:bbopen .22s var(--ease)}
+@keyframes bbopen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.step{display:flex;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--bdr)}
+.step:last-child{border-bottom:none}
+.sn{font-size:11px;color:var(--txt3);min-width:16px;padding-top:2px;flex-shrink:0}
+.st{font-size:12px;font-weight:500;color:var(--txt)}
+.sd{font-size:12px;color:var(--txt2);margin-top:2px;line-height:1.55}
+.pill{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;margin:3px 2px 0 0}
+.p-blue{background:var(--blue-bg);color:var(--blue-txt)}
+.p-teal{background:var(--teal-bg);color:var(--teal-txt)}
+.p-purple{background:var(--purple-bg);color:var(--purple-txt)}
+.p-green{background:var(--green-bg);color:var(--green-txt)}
+.b-blue .badge{background:var(--blue-bg);color:var(--blue-txt)}
+.b-amber .badge{background:var(--amber-bg);color:var(--amber-txt)}
+.b-coral .badge{background:var(--coral-bg);color:var(--coral-txt)}
+.b-gray .badge{background:var(--gray-bg);color:var(--gray-txt)}
+.b-green .badge{background:var(--green-bg);color:var(--green-txt)}
+.note{background:var(--blue-bg);border-radius:var(--r);padding:7px 12px;font-size:12px;color:var(--blue-txt);margin:8px 0 4px}
+.warn{background:var(--amber-bg);border-radius:var(--r);padding:7px 12px;font-size:12px;color:var(--amber-txt);margin:8px 0 4px}
+.ref{font-size:11px;color:var(--txt3);margin-top:6px;padding:6px 10px;border-left:2px solid var(--bdr2);line-height:1.55}
+.media-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mbtn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:0.5px solid;background:transparent;transition:all .15s;font-family:inherit}
+.mbtn svg{width:12px;height:12px;flex-shrink:0}
+.mbtn.vid{border-color:var(--coral-acc);color:var(--coral-acc);background:var(--coral-bg)}
+.mbtn.vid:hover{background:var(--coral-acc);color:#fff}
+.mbtn.img{border-color:var(--blue-acc);color:var(--blue-acc);background:var(--blue-bg)}
+.mbtn.img:hover{background:var(--blue-acc);color:#fff}
+.mbtn.pdf{border-color:var(--purple-acc);color:var(--purple-acc);background:var(--purple-bg)}
+.mbtn.pdf:hover{background:var(--purple-acc);color:#fff}
+.modal-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:24px}
+.modal-overlay.open{display:flex;animation:mfade .18s ease}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--surface);border-radius:var(--r2);border:0.5px solid var(--bdr2);width:100%;max-width:920px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;animation:mslide .24s var(--ease)}
+@keyframes mslide{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:0.5px solid var(--bdr);flex-shrink:0}
+.modal-ttl{font-size:14px;font-weight:500;color:var(--txt)}
+.modal-x{width:28px;height:28px;border-radius:6px;border:0.5px solid var(--bdr2);background:none;color:var(--txt2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;font-family:inherit;line-height:1}
+.modal-x:hover{background:var(--surface2);color:var(--txt)}
+.modal-body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--surface)}
+.modal-body video,.modal-body img{max-width:100%;max-height:calc(92vh - 70px);border-radius:8px;object-fit:contain}
+.modal-body iframe{width:100%;height:calc(92vh - 70px);border:none;border-radius:8px}
+.modal-miss{text-align:center;color:var(--txt3);font-size:13px;line-height:2.2;padding:40px 20px}
+.modal-miss code{font-family:monospace;font-size:12px;background:var(--surface2);padding:2px 7px;border-radius:4px;color:var(--txt2)}
+.rt{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;table-layout:fixed}
+.rt th{font-size:10px;font-weight:500;color:var(--txt3);border-bottom:0.5px solid var(--bdr2);padding:5px 6px;text-align:left}
+.rt td{padding:5px 6px;border-bottom:0.5px solid var(--bdr);color:var(--txt);vertical-align:top}
+.rt tr:last-child td{border-bottom:none}
+.mu{color:var(--txt2)!important}
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.prog-col{border:0.5px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.prog-head{padding:5px 8px;font-size:10px;font-weight:500;text-align:center;background:var(--surface2);color:var(--txt3);border-bottom:0.5px solid var(--bdr)}
+.prog-row{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:0.5px solid var(--bdr);font-size:12px}
+.prog-row:last-child{border-bottom:none}
+.prog-row span:last-child{color:var(--txt2)}
+.froude{background:var(--surface2);border-radius:var(--r);padding:10px 14px;margin-top:8px}
+.froude-f{font-family:'Consolas','Menlo',monospace;font-size:12px;color:var(--txt);text-align:center;padding:6px;background:var(--surface3);border-radius:6px;margin-bottom:8px}
+.fr-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fr-row label{font-size:12px;color:var(--txt2);display:flex;align-items:center;gap:6px}
+.fr-row input{width:72px;font-size:12px;padding:4px 7px;border:0.5px solid var(--bdr2);border-radius:6px;background:var(--surface);color:var(--txt);font-family:inherit}
+.fr-out{font-size:13px;font-weight:500;color:var(--txt)}
+.nav-footer{display:flex;align-items:center;justify-content:space-between;padding:0 40px 28px}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border:0.5px solid var(--bdr2);border-radius:var(--r);background:none;color:var(--txt2);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit}
+.nav-btn:hover:not(:disabled){background:var(--surface2);color:var(--txt)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-dots{display:flex;gap:6px;align-items:center}
+.dot{height:6px;border-radius:3px;background:var(--bdr2);transition:all .25s var(--ease);cursor:pointer;width:6px}
+.dot.active{width:20px}
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-ttl" id="mttl"></span>
+      <button class="modal-x" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body" id="mbody"></div>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Microcredencial Exercício Físico Clínico — UTAD</h1>
+    <p>Doença Arterial Periférica &nbsp;·&nbsp; Avaliação, Prescrição &amp; Re-avaliação &nbsp;·&nbsp; PASSUS Saudáveis 2.0 (NCT06410521)</p>
+  </div>
+  <div class="kbd-hint">
+    <span class="kbd">←</span><span class="kbd">→</span> navigate &nbsp;
+    <span class="kbd">Space</span> advance &nbsp;
+    <span class="kbd">Esc</span> close media
+  </div>
+</div>
+
+<div class="stepper">
+  <button class="phase-btn active" style="--pc:var(--blue-acc)" onclick="goTo(0)" id="pb0">
+    <span class="phase-num">Phase 1</span>
+    <span class="phase-title">Baseline evaluation</span>
+    <span class="phase-sub">M0 · 10 assessments</span>
+  </button>
+  <div class="phase-sep">›</div>
+  <button class="phase-btn" style="--pc:var(--amber-acc)" onclick="goTo(1)" id="pb1">
+    <span class="phase-num">Phase 2</span>
+    <span class="phase-title">Prescription &amp; monitoring</span>
+    <span class="phase-sub">12 weeks · AET + RT</span>
+  </button>
+  <div class="phase-sep">›</div>
+  <button class="phase-btn" style="--pc:var(--green-acc)" onclick="goTo(2)" id="pb2">
+    <span class="phase-num">Phase 3</span>
+    <span class="phase-title">Re-evaluation</span>
+    <span class="phase-sub">M1 · identical to M0</span>
+  </button>
+</div>
+
+<div class="slides-wrap">
+
+  <!-- ── SLIDE 0: EVALUATION ── -->
+  <div class="slide active" id="s0">
+    <div class="slide-header"><div class="phase-dot" style="background:var(--blue-acc)"></div><span class="slide-label">Phase 1 · M0 baseline assessment · follow order below</span></div>
+    <div class="ctx-bar">All assessments 14:00–17:00 &nbsp;·&nbsp; Fast from food/caffeine/tobacco 3 h prior &nbsp;·&nbsp; No vigorous exercise 24 h prior &nbsp;·&nbsp; Adequate hydration 24 h prior</div>
+    <div class="blocks">
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">1</span><span class="btitle">Body composition</span><span class="bsub">InBody 120 BIA</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">–</span><div><div class="st">InBody 120 tetrapolar BIA (20 &amp; 100 kHz)</div><div class="sd">Standing upright on electrodes. Parameters: lower-extremity fat mass (FM), lower-extremity fat-free mass (FFM), appendicular skeletal muscle mass index (ASMI). Standard pre-test: empty bladder, no heavy meal, no recent exercise. Follow manufacturer guidelines (Biospace).</div><div><span class="pill p-blue">Secondary outcome</span></div></div></div>
+        </div>
+      </div>
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">2</span><span class="btitle">Haemodynamic &amp; autonomic adaptations</span><span class="bsub">HRV + BP</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">a</span><div>
+            <div class="st">Heart rate variability (HRV)</div>
+            <div class="sd">Polar H10 chest belt. 10 min seated rest, spontaneous breathing. Time-domain: RMSSD, SDNN, pNN50. Frequency-domain: LF, HF, LF/HF. Reference: TF-ESC/NASPE (1996); Shaffer &amp; Ginsberg (2017).</div>
+            <div class="media-row">
+              <button class="mbtn vid" onclick="openVid('media/hrv_app.mp4','HRV app — illustrative demo')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Watch demo
+              </button>
+            </div>
+            <div><span class="pill p-blue">Secondary outcome</span></div>
+          </div></div>
+          <div class="step"><span class="sn">b</span><div>
+            <div class="st">Resting blood pressure (BP)</div>
+            <div class="sd">COMEN STAR8000E oscillometric device. 5-min seated rest → 3 measurements at 1-min intervals → mean of last 2. Reference: Stergiou et al. (2019) / AAMI-ESH-ISO.</div>
+            <div><span class="pill p-blue">Secondary outcome</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">3</span><span class="btitle">Peripheral haemodynamics — ABI</span><span class="bsub">Dopplex MD2 Doppler</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">–</span><div>
+            <div class="st">Ankle-Brachial Index</div>
+            <div class="sd">10-MHz Dopplex MD2 + Riester R1 cuff + ultrasound gel. Supine ≥5 min. Bilateral brachial SBP + dorsalis pedis &amp; posterior tibial SBP. ABI = ankle SBP ÷ higher brachial SBP. Inclusion: 0.41–0.90. Exclusion: ≥1.4. Reference: Aboyans et al. (2012).</div>
+            <div class="media-row">
+              <button class="mbtn vid" onclick="openVid('media/abi_technique.mp4','ABI assessment technique')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Watch technique
+              </button>
+            </div>
+            <div><span class="pill p-blue">Secondary outcome</span><span class="pill p-teal">Randomisation variable</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh" onclick="tog(this)">
+          <span class="badge" style="background:var(--purple-bg);color:var(--purple-txt)">4+5</span>
+          <span class="btitle">Functional capacity + microvascular function</span>
+          <span class="bsub">Gardner treadmill + NIRS simultaneous</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="bb">
+          <div class="note">Primary outcomes. MOXY 5 placed on gastrocnemius medialis before the test — both measured during the same treadmill bout.</div>
+          <div class="step"><span class="sn">4</span><div>
+            <div class="st">Graded treadmill walking test — PFWD &amp; MWD</div>
+            <div class="sd">Technogym DDI52L. Start: 3.2 km/h, 0%. Grade +2% every 2 min. PFWD = pain onset (1–2). MWD = maximum tolerated (4–5). MCID: PFWD ≥123 m; MWD ≥152 m (Gardner et al., 2018). Reference: Gardner et al. (1991); Birkett et al. (2021).</div>
+            <div class="media-row">
+              <button class="mbtn vid" onclick="openVid('media/gardner_test.mp4','Gardner graded treadmill walking test')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Watch assessment
+              </button>
+            </div>
+            <div><span class="pill p-purple">Primary outcome</span><span class="pill p-teal">Randomisation variable (MWD)</span></div>
+          </div></div>
+          <div class="step"><span class="sn">5</span><div>
+            <div class="st">Muscle oxygenation kinetics — SmO₂ (NIRS)</div>
+            <div class="sd">MOXY 5 continuous-wave NIRS. Parameters: SmO₂ (%), oxy-Hb, deoxy-Hb, total Hb, differential Hb. Key metrics: deoxygenation slope (exercise); reoxygenation rate (recovery); 1-min deoxygenation (randomisation). Linear or non-linear processing per signal validation. Reference: Crum et al. (2017); Feldmann et al. (2019).</div>
+            <div><span class="pill p-purple">Primary outcome</span><span class="pill p-teal">Randomisation variable (1-min deoxy)</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">6</span><span class="btitle">Disease-specific quality of life</span><span class="bsub">VascuQol-PT &amp; WIQ-PT</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">a</span><div>
+            <div class="st">VascuQol (Portuguese version)</div>
+            <div class="sd">5 domains: pain, symptoms, activities, social, emotional. Validation: de Almeida Correia et al. (2018). Original: Morgan et al. (2001).</div>
+          </div></div>
+          <div class="step"><span class="sn">b</span><div>
+            <div class="st">Walking Impairment Questionnaire (WIQ-PT)</div>
+            <div class="sd">Self-reported walking speed, distance, stair-climbing. Validation: Ritti-Dias et al. (2009). Original: Regensteiner et al. (1990).</div>
+            <div class="media-row">
+              <button class="mbtn pdf" onclick="openPDF('media/questionnaires.pdf','VascuQol-PT &amp; WIQ-PT questionnaires')">
+                <svg viewBox="0 0 16 16" fill="none"><rect x="3" y="1" width="10" height="14" rx="2" stroke="currentColor" stroke-width="1.2"/><line x1="5.5" y1="5" x2="10.5" y2="5" stroke="currentColor" stroke-width="1"/><line x1="5.5" y1="8" x2="10.5" y2="8" stroke="currentColor" stroke-width="1"/><line x1="5.5" y1="11" x2="8.5" y2="11" stroke="currentColor" stroke-width="1"/></svg>View questionnaires (PDF)
+              </button>
+            </div>
+            <div><span class="pill p-blue">Secondary outcome</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">7</span><span class="btitle">Lower-extremity muscle power</span><span class="bsub">5-rep STS</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">–</span><div><div class="st">5-repetition sit-to-stand test</div><div class="sd">Timed 5 maximal stand-sit transitions. Proxy for lower-limb explosive power. Lanzi et al. (2023).</div><div><span class="pill p-blue">Secondary outcome</span></div></div></div>
+        </div>
+      </div>
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">8</span><span class="btitle">Lower-extremity muscle strength</span><span class="bsub">Heel-raise test</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">–</span><div><div class="st">Standing heel-raise test (triceps surae)</div><div class="sd">Maximal single-leg heel raises from standing. Plantar flexion strength/endurance. Lunsford &amp; Perry (1995).</div><div><span class="pill p-blue">Secondary outcome</span></div></div></div>
+        </div>
+      </div>
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">9</span><span class="btitle">Functional mobility</span><span class="bsub">TUG + 30-s chair stand</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">a</span><div><div class="st">Timed Up-and-Go (TUG)</div><div class="sd">Rise → walk 3 m → turn → sit. Timed to 0.1 s. Podsiadlo &amp; Richardson (1991).</div></div></div>
+          <div class="step"><span class="sn">b</span><div>
+            <div class="st">30-second chair stand test</div>
+            <div class="sd">Full stands in 30 s. Lower-body strength proxy. Jones et al. (1999).</div>
+            <div class="media-row">
+              <button class="mbtn vid" onclick="openVid('media/chair_stand.mp4','30-second chair stand test technique')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Watch technique
+              </button>
+            </div>
+            <div><span class="pill p-blue">Secondary outcome</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="block b-blue">
+        <div class="bh" onclick="tog(this)"><span class="badge">10</span><span class="btitle">Functional exercise capacity</span><span class="bsub">6-minute walk test</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">–</span><div><div class="st">6MWT on 20-m flat corridor (ATS, 2002)</div><div class="sd">Maximum distance in 6 min. Distance adjusted for corridor length. Standard encouragement per ATS Statement (2002).</div><div><span class="pill p-blue">Secondary outcome</span></div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SLIDE 1: PRESCRIPTION ── -->
+  <div class="slide" id="s1">
+    <div class="slide-header"><div class="phase-dot" style="background:var(--amber-acc)"></div><span class="slide-label">Phase 2 · 12-week supervised programme · 3 non-consecutive sessions/week · AET then RT</span></div>
+    <div class="ctx-bar">Each session: AET first → RT after &nbsp;·&nbsp; HR monitored throughout (≤59% HRR, ACSM 2025) &nbsp;·&nbsp; Claudication pain assessed each bout (Hiatt 1988) &nbsp;·&nbsp; Groups ≤3 participants</div>
+    <div class="blocks">
+
+      <div class="block b-amber">
+        <div class="bh" onclick="tog(this)"><span class="badge">AET</span><span class="btitle">Familiarisation &amp; initial load determination</span><span class="bsub">2 sessions · trial-and-error</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">1</span><div><div class="st">Trial-and-error approach</div><div class="sd">Select initial speed/grade from progression table based on Gardner test result. Walk until pain 4–5. If pain &lt;8 min → reduce. If pain &gt;12 min → increase. Max 3 attempts per session. Target: 8–12 min to moderate-severe claudication.</div></div></div>
+          <div class="step"><span class="sn">2</span><div><div class="st">Load scheme progression (Table 2)</div></div></div>
+          <div class="prog-grid">
+            <div class="prog-col"><div class="prog-head">Block A</div>
+              <div class="prog-row"><span>3.2 km/h</span><span>0%</span></div><div class="prog-row"><span>3.2 km/h</span><span>1%</span></div><div class="prog-row"><span>3.6 km/h</span><span>1%</span></div><div class="prog-row"><span>3.6 km/h</span><span>2%</span></div><div class="prog-row"><span>4.0 km/h</span><span>2%</span></div><div class="prog-row"><span>4.0 km/h</span><span>3%</span></div>
+            </div>
+            <div class="prog-col"><div class="prog-head">Block B</div>
+              <div class="prog-row"><span>4.4 km/h</span><span>3%</span></div><div class="prog-row"><span>4.4 km/h</span><span>4%</span></div><div class="prog-row"><span>4.8 km/h</span><span>4%</span></div><div class="prog-row"><span>4.8 km/h</span><span>5%</span></div><div class="prog-row"><span>5.2 km/h</span><span>5%</span></div><div class="prog-row"><span>5.2 km/h</span><span>6%</span></div>
+            </div>
+            <div class="prog-col"><div class="prog-head">Block C</div>
+              <div class="prog-row"><span>5.6 km/h</span><span>7%</span></div><div class="prog-row"><span>5.6 km/h</span><span>8%</span></div><div class="prog-row"><span>5.6 km/h</span><span>9%</span></div><div class="prog-row"><span>5.6 km/h</span><span>10%</span></div><div class="prog-row"><span>5.6 km/h</span><span>11%</span></div><div class="prog-row"><span>5.6 km/h</span><span>12%</span></div>
+            </div>
+          </div>
+          <div class="media-row" style="margin-top:10px">
+            <button class="mbtn img" onclick="openImg('media/familiarisation.jpg','Familiarisation — initial load determination')">
+              <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="7" r="1.5" stroke="currentColor" stroke-width="1"/><polyline points="1,12 5,8 8,11 11,8 15,12" stroke="currentColor" stroke-width="1" fill="none"/></svg>View photo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="block b-amber">
+        <div class="bh" onclick="tog(this)"><span class="badge">AET</span><span class="btitle">Aerobic training prescription</span><span class="bsub">Table 3 · 12 weeks</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="warn">Work-to-rest cycle: walk until pain 4–5 within 8–12 min → rest until pain = 0 → repeat. Accumulated walking 30–40 min; max session 60 min.</div>
+          <table class="rt">
+            <thead><tr><th>Weeks</th><th>Freq.</th><th>Intensity</th><th>Pain target</th><th>Exercise</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr><td>1–2</td><td rowspan="6" class="mu">3 d/wk</td><td rowspan="6" class="mu">Progression table</td><td rowspan="6" class="mu">8–12 min</td><td>30 min</td><td>60 min</td></tr>
+              <tr><td>3–4</td><td>30 min</td><td>60 min</td></tr>
+              <tr><td>5–6</td><td>35 min</td><td>60 min</td></tr>
+              <tr><td>7–8</td><td>35 min</td><td>60 min</td></tr>
+              <tr><td>9–10</td><td>40 min</td><td>60 min</td></tr>
+              <tr><td>11–12</td><td>40 min</td><td>60 min</td></tr>
+            </tbody>
+          </table>
+          <div class="ref">Progression: pain &gt;12 min in ≥1 session within 1 week · OR after 2 weeks (6 sessions). Mismatch after progression → revert for 1 additional week.</div>
+          <div class="froude">
+            <div class="froude-f">V<sub>max</sub> = &radic;(0.25 &times; 9.81 &times; l) &nbsp;·&nbsp; Fr = 0.25, g = 9.81 m/s&sup2;</div>
+            <div class="fr-row">
+              <label>Limb length (m): <input type="number" id="ll" value="0.90" step="0.01" min="0.5" max="1.2" oninput="cf()"></label>
+              <span class="fr-out" id="fout">V<sub>max</sub> = 1.48 m/s &nbsp;(5.34 km/h)</span>
+            </div>
+          </div>
+          <div class="media-row" style="margin-top:10px">
+            <button class="mbtn img" onclick="openImg('media/aet_prescription.jpg','Aerobic training session — treadmill walking')">
+              <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="7" r="1.5" stroke="currentColor" stroke-width="1"/><polyline points="1,12 5,8 8,11 11,8 15,12" stroke="currentColor" stroke-width="1" fill="none"/></svg>View photo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="block b-coral">
+        <div class="bh" onclick="tog(this)"><span class="badge">RT</span><span class="btitle">1-eRM determination</span><span class="bsub">2 sessions · Brzycki equation</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">–</span><div>
+            <div class="st">10-RM test → 1RM = load / (1.0278 − 0.0278 × reps)</div>
+            <div class="sd">Exercises: leg extension · unilateral hip extension · standing calf raise (Technogym Unica). NSCA technique standards (2021). Reassess every 4 weeks (W0, W4, W8, W12). Reference: Reynolds et al. (2006); Gibson et al. (2025).</div>
+            <div class="media-row">
+              <button class="mbtn img" onclick="openImg('media/erm_determination.jpg','1-eRM determination — 10-RM test')">
+                <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="7" r="1.5" stroke="currentColor" stroke-width="1"/><polyline points="1,12 5,8 8,11 11,8 15,12" stroke="currentColor" stroke-width="1" fill="none"/></svg>View photo
+              </button>
+            </div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="block b-coral">
+        <div class="bh" onclick="tog(this)"><span class="badge">RT</span><span class="btitle">Resistance training prescription</span><span class="bsub">Table 4 · linear periodisation</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <table class="rt">
+            <thead><tr><th>Weeks</th><th>Sets</th><th>Reps</th><th>Intensity</th><th>Rest</th><th>Exercises</th></tr></thead>
+            <tbody>
+              <tr><td>1–2</td><td>3</td><td>12</td><td>50% 1-eRM</td><td rowspan="6" class="mu">2 min</td><td rowspan="6" class="mu">1. Leg extension<br>2. Hip extension<br>3. Calf raise</td></tr>
+              <tr><td>3–4</td><td>3</td><td>12</td><td>60% 1-eRM</td></tr>
+              <tr><td>5–6</td><td>3</td><td>10</td><td>65% 1-eRM</td></tr>
+              <tr><td>7–8</td><td>3</td><td>10</td><td>70% 1-eRM</td></tr>
+              <tr><td>9–10</td><td>3</td><td>8</td><td>75% 1-eRM</td></tr>
+              <tr><td>11–12</td><td>3</td><td>8</td><td>80% 1-eRM</td></tr>
+            </tbody>
+          </table>
+          <div class="ref">RT after AET · 3 non-consecutive days/week · 50→80% 1-eRM · Parmenter et al. (2020); Tremblay et al. (2023); Machado et al. (2020).</div>
+          <div class="media-row" style="margin-top:10px">
+            <button class="mbtn img" onclick="openImg('media/rt_prescription.jpg','Resistance training session')">
+              <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="7" r="1.5" stroke="currentColor" stroke-width="1"/><polyline points="1,12 5,8 8,11 11,8 15,12" stroke="currentColor" stroke-width="1" fill="none"/></svg>View photo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="block b-gray">
+        <div class="bh" onclick="tog(this)"><span class="badge">MON</span><span class="btitle">Session monitoring &amp; adherence</span><span class="bsub">Every session</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <div class="step"><span class="sn">a</span><div><div class="st">HR monitoring</div><div class="sd">Continuous. Target ≤59% HRR = (HR<sub>max</sub> − HR<sub>rest</sub>) × 0.59 + HR<sub>rest</sub>. ACSM 2025.</div></div></div>
+          <div class="step"><span class="sn">b</span><div><div class="st">Claudication pain scale (Hiatt 1988)</div><div class="sd">0 = none · 1 = onset · 2 = mild · 3 = moderate · 4 = moderately severe · 5 = severe. Walk to 4–5; rest to 0 before next bout.</div></div></div>
+          <div class="step"><span class="sn">c</span><div>
+            <div class="st">Adherence &amp; adverse events</div>
+            <div class="sd">Adherence = completed ÷ prescribed sessions (36 total). Threshold ≥80%. Log all cardiovascular symptoms, musculoskeletal injuries, claudication exacerbations.</div>
+            <div class="media-row">
+              <button class="mbtn vid" onclick="openVid('media/monitoring_1.mp4','Session monitoring — clip 1')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Clip 1
+              </button>
+              <button class="mbtn vid" onclick="openVid('media/monitoring_2.mp4','Session monitoring — clip 2')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Clip 2
+              </button>
+              <button class="mbtn vid" onclick="openVid('media/monitoring_3.mp4','Session monitoring — clip 3')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Clip 3
+              </button>
+              <button class="mbtn vid" onclick="openVid('media/monitoring_4.mp4','Session monitoring — clip 4')">
+                <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><polygon points="6,5 12,8 6,11" fill="currentColor"/></svg>Clip 4
+              </button>
+            </div>
+          </div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SLIDE 2: RE-EVALUATION ── -->
+  <div class="slide" id="s2">
+    <div class="slide-header"><div class="phase-dot" style="background:var(--green-acc)"></div><span class="slide-label">Phase 3 · M1 post-intervention assessment · identical protocol &amp; order as M0</span></div>
+    <div class="ctx-bar">Same time of day (14:00–17:00) · same assessor · same equipment · same pre-test standardisation as M0 · all 10 assessments in identical order</div>
+    <div class="blocks">
+      <div class="block b-green">
+        <div class="bh" onclick="tog(this)"><span class="badge">M1</span><span class="btitle">Complete outcome battery — same order as M0</span><span class="bsub">10 assessments</span><span class="chev">▶</span></div>
+        <div class="bb">
+          <table class="rt">
+            <thead><tr><th style="width:40px">#</th><th>Assessment</th><th style="width:100px">Type</th><th style="width:160px">MCID / threshold</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Body composition (InBody 120)</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+              <tr><td>2</td><td>HRV + BP (Polar H10 + COMEN)</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+              <tr><td>3</td><td>ABI (Dopplex MD2)</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+              <tr><td>4+5</td><td>Gardner treadmill + NIRS (MOXY 5)</td><td class="mu">Primary × 2</td><td class="mu">PFWD ≥123 m; MWD ≥152 m</td></tr>
+              <tr><td>6</td><td>VascuQol-PT + WIQ-PT</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+              <tr><td>7</td><td>5-rep STS (muscle power)</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+              <tr><td>8</td><td>Heel-raise test (triceps surae)</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+              <tr><td>9</td><td>TUG + 30-s chair stand</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+              <tr><td>10</td><td>6MWT (20-m corridor)</td><td class="mu">Secondary</td><td class="mu">—</td></tr>
+            </tbody>
+          </table>
+          <div class="ref">MCID benchmarks: PFWD +82–128 m; MWD +120–180 m following SET (Fakhry et al., 2012; Lane et al., 2017). MCID thresholds: Gardner et al. (2018).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-footer">
+  <button class="nav-btn" id="btnPrev" onclick="step(-1)" disabled>← Previous</button>
+  <div class="nav-dots">
+    <div class="dot active" style="background:var(--blue-acc)" onclick="goTo(0)" id="d0"></div>
+    <div class="dot" onclick="goTo(1)" id="d1"></div>
+    <div class="dot" onclick="goTo(2)" id="d2"></div>
+  </div>
+  <button class="nav-btn" id="btnNext" onclick="step(1)">Next →</button>
+</div>
+
+<script>
+var cur=0,N=3;
+var acc=['var(--blue-acc)','var(--amber-acc)','var(--green-acc)'];
+var curVid=null;
+
+function goTo(n){
+  if(n===cur||n<0||n>=N)return;
+  var p=cur;cur=n;
+  var os=document.getElementById('s'+p),ns=document.getElementById('s'+n);
+  var d=n>p?1:-1;
+  os.style.cssText='transition:opacity .2s ease,transform .2s ease;opacity:0;transform:translateY('+(d*-12)+'px)';
+  setTimeout(function(){
+    os.classList.remove('active');os.style.cssText='display:none';
+    ns.style.cssText='display:block;opacity:0;transform:translateY('+(d*14)+'px)';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      ns.style.cssText='display:block;transition:opacity .3s ease,transform .3s ease;opacity:1;transform:none';
+      ns.classList.add('active');
+    });});
+  },185);
+  for(var i=0;i<N;i++){
+    document.getElementById('pb'+i).classList.toggle('active',i===cur);
+    var d2=document.getElementById('d'+i);
+    d2.classList.toggle('active',i===cur);
+    d2.style.background=i===cur?acc[i]:'var(--bdr2)';
+    d2.style.width=i===cur?'20px':'6px';
+  }
+  document.getElementById('btnPrev').disabled=(cur===0);
+  document.getElementById('btnNext').disabled=(cur===N-1);
+}
+function step(d){goTo(cur+d);}
+
+function tog(h){
+  var bb=h.nextElementSibling,ch=h.querySelector('.chev'),o=bb.classList.contains('open');
+  bb.classList.toggle('open',!o);ch.classList.toggle('open',!o);
+}
+
+function stopVid(){if(curVid){try{curVid.pause();curVid.src='';}catch(e){}}curVid=null;}
+
+function openModal(title,html){
+  stopVid();
+  document.getElementById('mttl').textContent=title;
+  document.getElementById('mbody').innerHTML=html;
+  document.getElementById('modal').classList.add('open');
+  curVid=document.getElementById('mbody').querySelector('video')||null;
+}
+
+function openVid(src,title){
+  openModal(title,'<video controls autoplay id="mv" style="max-width:100%;max-height:calc(92vh - 70px);border-radius:8px"><source src="'+src+'" type="video/mp4"></video>');
+  document.getElementById('mv').onerror=function(){this.replaceWith(missEl(src));};
+}
+function openImg(src,title){
+  openModal(title,'<img src="'+src+'" alt="'+title+'" style="max-width:100%;max-height:calc(92vh - 70px);border-radius:8px;object-fit:contain" onerror="this.replaceWith(missEl(\''+src+'\'))">');
+}
+function openPDF(src,title){
+  openModal(title,'<iframe src="'+src+'" style="width:100%;height:calc(92vh - 70px);border:none;border-radius:8px"></iframe>');
+}
+
+function missEl(src){
+  var d=document.createElement('div');
+  d.className='modal-miss';
+  d.innerHTML='File not found.<br><code>'+src+'</code><br><br>Place the file in a <code>media/</code> folder next to this HTML file.';
+  return d;
+}
+
+function closeModal(){
+  stopVid();
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('mbody').innerHTML='';
+}
+
+function cf(){
+  var l=parseFloat(document.getElementById('ll').value)||0.9;
+  var v=Math.sqrt(0.25*9.81*l);
+  document.getElementById('fout').innerHTML='V<sub>max</sub> = '+v.toFixed(2)+' m/s &nbsp;('+(v*3.6).toFixed(2)+' km/h)';
+}
+cf();
+
+document.addEventListener('keydown',function(e){
+  if(document.getElementById('modal').classList.contains('open')){
+    if(e.key==='Escape')closeModal();
+    return;
+  }
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();step(1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}
+  else if(e.key==='1')goTo(0);
+  else if(e.key==='2')goTo(1);
+  else if(e.key==='3')goTo(2);
+});
+</script>
+</body>
+</html>
